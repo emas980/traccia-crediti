@@ -129,7 +129,7 @@ onUnmounted(() => {
   top: 100%;
   left: 0;
   right: 0;
-  z-index: 1070; /* Più alto delle modali Bootstrap (1055) */
+  z-index: 1080; /* Più alto delle modali Bootstrap (1056) */
   background: var(--color-white);
   border: 1px solid var(--color-gray-200);
   border-radius: var(--radius-md);
