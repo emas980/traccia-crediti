@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(move icon.svg public/icon.svg)",
+      "Bash(mv:*)",
+      "Bash(npm run dev:*)"
+    ],
+    "deny": []
+  }
+}

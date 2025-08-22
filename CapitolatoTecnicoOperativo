@@ -1,0 +1,101 @@
+Capitolato Tecnico e Piano di Sviluppo Dettagliato – WebApp "Traccia Crediti"
+Versione: 2.0 (Estesa)
+Data: 21 agosto 2025
+Autore: Gemini (in collaborazione con lo Sviluppatore)
+1. Visione Generale e Scopo del Progetto
+1.1. Contesto ed Esigenza di Partenza
+Il progetto nasce dall'esigenza personale di gestire in modo efficiente una casistica ricorrente: l'anticipo di pagamenti per acquisti online (su piattaforme come Amazon, Zalando, TicketOne, etc.) per conto di terze persone. La soluzione attuale, basata su fogli di calcolo o appunti, presenta significative limitazioni:
+Rischio di Errori: L'inserimento manuale dei dati è soggetto a imprecisioni e dimenticanze.
+Mancanza di Immediatezza: Calcolare i saldi totali per ogni persona richiede formule manuali e non offre una visione d'insieme chiara e immediata.
+Scarsa Usabilità: L'interfaccia di un foglio di calcolo non è ottimizzata per un inserimento rapido, specialmente da dispositivi mobili.
+Flusso di Lavoro Frammentato: La gestione di spese e rimborsi parziali risulta macchinosa e difficile da tracciare.
+1.2. Proposta di Valore e Obiettivi
+Questa webapp si propone come soluzione verticale e dedicata a risolvere il problema descritto. Gli obiettivi chiave sono:
+Centralizzazione: Fornire un unico punto di riferimento per tutte le transazioni di debito e credito.
+Chiarezza Visiva: Offrire una dashboard intuitiva che mostri a colpo d'occhio i saldi di ogni persona e il credito totale.
+Semplicità Operativa: Progettare un flusso di lavoro ottimizzato per l'inserimento rapido di nuove spese e accrediti, riducendo al minimo i passaggi necessari.
+Accessibilità: Essere pienamente utilizzabile da dispositivi mobili, anticipando la conversione in applicazione nativa.
+1.3. Utente Target e Implicazioni
+L'applicazione è concepita per un singolo utente: lo sviluppatore stesso. Questa è una decisione progettuale strategica che comporta vantaggi architetturali significativi:
+Nessuna Autenticazione Complessa: Non è necessario implementare un sistema di registrazione, login con password, recupero account o gestione dei ruoli.
+Architettura Semplificata: Il modello dei dati e le logiche di business non devono tenere conto di permessi di accesso differenziati.
+Focus Totale sull'Esperienza Utente Core: Tutte le energie di sviluppo possono essere concentrate sulla funzionalità principale di tracciamento, senza dispersioni.
+2. Funzionalità e Flusso Utente (Workflow)
+2.1. Modello dei Dati Dettagliato
+La struttura dei dati è il fondamento dell'applicazione e sarà implementata su un database relazionale (PostgreSQL tramite Supabase).
+Tabella 1: persone
+id: UUID - Chiave primaria, generata automaticamente.
+nome: TEXT - Campo testuale che identifica univocamente la persona (es. "Mario Rossi"). Deve essere univoco per evitare duplicati.
+Tabella 2: transazioni
+id: UUID - Chiave primaria, generata automaticamente.
+persona_id: UUID - Chiave esterna che collega la transazione a una riga della tabella persone.
+tipo: TEXT - Campo critico che definisce la natura della transazione. Valori ammessi: "Debito" o "Credito".
+descrizione: TEXT - Descrizione testuale della transazione (es. "Scarpe da running", "Rimborso parziale", "Buono Amazon").
+importo: NUMERIC - Valore numerico della transazione, rappresentato sempre come un numero positivo (es. 75.50). La logica applicativa interpreterà questo valore come negativo se tipo = "Debito" e positivo se tipo = "Credito".
+data: DATE - Data in cui è avvenuta la transazione.
+sito_negozio: TEXT - Campo di testo per specificare il luogo dell'acquisto (es. "Amazon"). Questo campo non è obbligatorio per le transazioni di tipo "Credito".
+created_at: TIMESTAMP - Data e ora di creazione del record, gestita automaticamente dal database.
+2.2. Analisi Dettagliata delle Schermate (MVP)
+A) Dashboard Principale:
+Riepilogo Totale: Un elemento visivo prominente, posizionato in cima alla pagina, che mostra la somma algebrica di tutti i saldi di tutte le persone. Es: "Credito Totale: 350,75 €".
+Barra di Ricerca: Un campo di input testuale. Mentre l'utente digita, la lista delle card sottostanti verrà filtrata in tempo reale (on-keypress event), mostrando solo le persone il cui nome corrisponde al testo inserito.
+Lista Card Persone: La sezione principale della dashboard. Sarà un elenco dinamico di componenti "Card". Ogni card rappresenta una persona e deve visualizzare:
+Il nome della persona in grande evidenza.
+Il saldo corrente, calcolato come (somma di tutti i Crediti - somma di tutti i Debiti). Il saldo sarà formattato in modo chiaro, es. "Ti deve: 120,50 €" o "Sei in debito di: 15,00 €".
+Pulsanti di Azione Principali: Per garantire un accesso rapido, due pulsanti (+ Spesa e + Accredito) saranno sempre visibili, probabilmente ancorati alla parte inferiore dello schermo (stile Floating Action Button - FAB), per essere facilmente raggiungibili con il pollice su mobile.
+B) Vista di Dettaglio Persona:
+Si accede a questa vista tramite un click/tap sulla card di una persona dalla Dashboard.
+L'intestazione della pagina mostrerà chiaramente il nome della persona e il suo saldo totale, replicando l'informazione della card.
+Il corpo della pagina conterrà una lista cronologica (dalla più recente alla più vecchia) di tutte le transazioni associate a quella persona. Ogni elemento della lista dovrà mostrare:
+La descrizione della transazione.
+La data della transazione.
+L'importo, preceduto da un segno + (e magari colorato in verde) per i Crediti e un segno - (colorato in rosso) per i Debiti, per una leggibilità immediata.
+C) Form di Inserimento Transazione:
+L'app avrà due percorsi di inserimento distinti, attivati dai rispettivi pulsanti. Questo evita errori e semplifica l'interfaccia.
+Form "+ Spesa" (Debito): Conterrà campi per: Descrizione, Importo, Data, Persona (un menu a tendina o un campo con autocompletamento per selezionare una persona esistente o aggiungerne una nuova), Sito/Negozio.
+Form "+ Accredito" (Credito): Conterrà campi per: Descrizione (es. "Rimborso", "Buono Regalo"), Importo, Data, Persona.
+3. Specifiche di UI/UX Design
+Approccio Mobile-First: La progettazione dell'interfaccia partirà dalla visualizzazione su uno schermo di smartphone. Questo significa: layout a singola colonna, elementi interattivi (bottoni, link) grandi e distanziati per essere facilmente cliccabili (touch-friendly), e una gerarchia visiva chiara per le informazioni. Questa scelta è un requisito tecnico imposto dalla successiva fase di packaging con Web2AppPRO.
+Libreria di Componenti: Bootstrap 5: La scelta ricade su Bootstrap per la sua maturità, completezza e facilità d'uso. Verrà sfruttato per:
+Grid System: Per garantire che il layout sia responsive e si adatti correttamente anche a schermi più grandi (tablet, desktop).
+Componenti Predefiniti: Per implementare rapidamente elementi UI coerenti e dall'aspetto professionale come Card, Form, Button, Modal.
+Stile Visivo: L'estetica sarà moderna, minimale e orientata alla funzionalità. Sarà data priorità alla leggibilità e alla chiarezza, utilizzando uno schema di colori ad alto contrasto, font sans-serif puliti e un uso strategico dello spazio bianco per ridurre il disordine visivo.
+4. Specifiche Tecniche e Architettura
+Frontend Framework: Vue.js: Scelto per il suo approccio basato su componenti, che permette di costruire l'interfaccia in modo modulare e riutilizzabile. Il suo sistema di reattività è ideale per questa applicazione, in quanto aggiornerà automaticamente la UI (es. i totali nella dashboard) ogni volta che i dati sottostanti cambiano.
+Backend & Database: Supabase: Si adotta un'architettura "Backend-as-a-Service" (BaaS) per eliminare la necessità di sviluppare e mantenere un server custom. Supabase fornisce:
+Un database PostgreSQL completamente gestito.
+API auto-generate che permettono al frontend di interagire con il database in modo sicuro.
+Una libreria client JavaScript (supabase-js) che semplifica le operazioni di lettura e scrittura dei dati.
+Ambiente di Sviluppo Locale:
+Editor di Codice: Cursor / VS Code: Sarà l'ambiente di sviluppo primario. Verrà configurato con estensioni specifiche per migliorare la produttività: Volar (per il supporto a Vue.js), Prettier (per la formattazione automatica del codice), e altre utility per la gestione del codice.
+Runtime e Dipendenze: Node.js / npm: Node.js verrà utilizzato per eseguire l'ambiente di sviluppo locale. npm gestirà tutte le librerie necessarie al progetto (Vue, Bootstrap, Supabase-client).
+Server di Sviluppo e Hot-Reloading: Eseguendo il comando npm run dev dal terminale integrato dell'editor, si avvierà un server web locale. Questa funzionalità permette di visualizzare l'applicazione in un browser e di vedere le modifiche al codice riflesse istantaneamente sulla pagina, senza bisogno di ricaricamenti manuali, accelerando drasticamente il ciclo di sviluppo e testing.
+5. Roadmap di Sviluppo Iterativa
+Fase 0: Setup dell'Ambiente
+Creare un nuovo progetto Vue.js tramite la sua CLI.
+Integrare Bootstrap 5 nel progetto.
+Creare un account/progetto su Supabase e definire lo schema delle tabelle persone e transazioni come da Sezione 2.1.
+Checkpoint: Un'app base funzionante che mostra una pagina con lo stile di Bootstrap.
+Fase 1: Inserimento Dati (Core Logic)
+Creare i componenti Vue per i form di "Spesa" e "Accredito".
+Scrivere le funzioni JavaScript che utilizzano supabase-js per inserire nuovi record nelle tabelle.
+Checkpoint: L'app permette di compilare i form e salvare i dati; i nuovi record sono visibili nell'interfaccia web di Supabase.
+Fase 2: Visualizzazione Dati (Dashboard Funzionante)
+Scrivere la logica per recuperare tutti i dati necessari da Supabase all'avvio dell'app.
+Implementare le funzioni di calcolo dei saldi.
+Sviluppare il componente "Card Persona" e popolare dinamicamente la Dashboard.
+Implementare il riepilogo totale.
+Checkpoint: L'app mostra correttamente la dashboard con i saldi aggiornati.
+Fase 3: Raffinamento e Completamento MVP
+Aggiungere la barra di ricerca con filtro in tempo reale.
+Creare la rotta e il componente per la "Vista di Dettaglio Persona" e popolarla con i dati corretti.
+Checkpoint: Tutte le funzionalità definite nell'MVP sono implementate e funzionanti.
+6. Deployment e Packaging Finale
+6.1. Hosting della WebApp:
+La webapp finale (composta da file HTML, CSS, e JavaScript) sarà distribuita su un servizio di hosting per siti statici come Vercel o Netlify. Questo la renderà pubblicamente accessibile tramite un URL sicuro (HTTPS).
+6.2. Packaging Mobile con Web2AppPRO:
+Strategia: Una volta che la webapp è live e testata, l'URL pubblico verrà dato in input a Web2AppPRO.
+Funzionamento Tecnico: Questo servizio genera un'applicazione nativa (un file .apk per Android o simile per iOS) che contiene principalmente un componente WebView. Una WebView è essenzialmente un browser a schermo intero, senza barre di indirizzi o menu, che carica l'URL della tua webapp.
+Implicazioni e Vantaggi:
+Manutenzione Centralizzata: Qualsiasi aggiornamento, modifica o correzione fatta sulla webapp e deployata su Vercel/Netlify sarà immediatamente disponibile per gli utenti dell'app mobile alla successiva apertura, senza dover ripubblicare l'app sugli store.
+Requisito di Connettività: L'app mobile richiederà sempre una connessione a Internet per poter caricare e interagire con la webapp ospitata online.
